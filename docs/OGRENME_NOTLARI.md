@@ -72,10 +72,10 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 ### Ne yapıldı?
 
 - `supabase init` ile yerel `supabase/` klasörü kuruldu (`config.toml`).
-- Üç migration yazıldı (`supabase/migrations/`). Henüz hiçbir sunucuya **uygulanmadı**.
-  1. `…120000_profiles.sql`: PostGIS, `private` şeması, `profiles` ve kayıt olunca profili oluşturan tetikleyici.
-  2. `…120100_cats_and_sightings.sql`: `cats`, `sightings`, gizli konum tablosu `private.sighting_locations`, `create_sighting()` ve `map_regions()` fonksiyonları.
-  3. `…120200_social.sql`: `name_suggestions`, `name_votes` (yeni), `follows`, `welfare_reports`.
+- Üç migration yazıldı (`supabase/migrations/`) ve `cat-catcher` Supabase projesine (Frankfurt, ref `hglmgfnltftqglxxqlpm`) uygulandı.
+  1. `…114952_profiles.sql`: PostGIS, `private` şeması, `profiles` ve kayıt olunca profili oluşturan tetikleyici.
+  2. `…115028_cats_and_sightings.sql`: `cats`, `sightings`, gizli konum tablosu `private.sighting_locations`, `create_sighting()` ve `map_regions()` fonksiyonları.
+  3. `…115048_social.sql`: `name_suggestions`, `name_votes` (yeni), `follows`, `welfare_reports`.
 - Tasarım tablosuna bir tablo eklendi: **`name_votes`**. Bir kişinin bir öneriye yalnızca bir kez oy verebilmesi için gerekli.
 
 ### Gizlilik tasarımı (en önemli kısım)
@@ -94,20 +94,20 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 
 | # | Yer | Neden önemli |
 |---|-----|--------------|
-| 1 | `…_profiles.sql:50` | RLS'in "varsayılan kapalı" mantığı. Supabase'deki en kritik güvenlik konusu. |
-| 2 | `…_profiles.sql:37` | GRANT ile RLS'in iki ayrı katman olması ve sütun düzeyinde izin. |
-| 3 | `…_profiles.sql:61` | `using` ile `with check` farkı ve `(select auth.uid())`. |
-| 4 | `…_profiles.sql:79` | `security definer` + `search_path = ''`: güçlü ama tehlikeli. |
-| 5 | `…_cats_and_sightings.sql:165` | `create_sighting()`: istemcinin görülme açabildiği tek yol (stored procedure). |
-| 6 | `…_profiles.sql:13` ve `…_cats_and_sightings.sql:119` | `private` şeması, `geography` tipi ve SRID 4326. |
-| 7 | `…_cats_and_sightings.sql:144` | Kaba bölge ızgarası: gizlilik ile kullanışlılık arasındaki denge. |
-| 8 | `…_cats_and_sightings.sql:200` | **Tuzak:** `ST_MakePoint(boylam, enlem)` sırası. |
-| 9 | `…_cats_and_sightings.sql:212` | Fonksiyonlarda `EXECUTE` izni herkese varsayılan açık gelir. |
-| 10 | `…_cats_and_sightings.sql:78` | Yabancı anahtarlara indeksi neden elle ekliyoruz? |
-| 11 | `…_cats_and_sightings.sql:129` | GiST mekânsal indeks. |
-| 12 | `…_social.sql:16` | İfade üzerine benzersiz indeks (`lower(trim(name))`). |
-| 13 | `…_social.sql:43` | Oyları sayaç yerine tabloda tutmak. |
-| 14 | `…_social.sql:128` | Satırlar arası değil, satır içi tutarlılık kontrolü (`check`). |
+| 1 | `…114952_profiles.sql:50` | RLS'in "varsayılan kapalı" mantığı. Supabase'deki en kritik güvenlik konusu. |
+| 2 | `…114952_profiles.sql:37` | GRANT ile RLS'in iki ayrı katman olması ve sütun düzeyinde izin. |
+| 3 | `…114952_profiles.sql:61` | `using` ile `with check` farkı ve `(select auth.uid())`. |
+| 4 | `…114952_profiles.sql:79` | `security definer` + `search_path = ''`: güçlü ama tehlikeli. |
+| 5 | `…115028_cats_and_sightings.sql:165` | `create_sighting()`: istemcinin görülme açabildiği tek yol (stored procedure). |
+| 6 | `…114952_profiles.sql:13` ve `…115028_cats_and_sightings.sql:119` | `private` şeması, `geography` tipi ve SRID 4326. |
+| 7 | `…115028_cats_and_sightings.sql:144` | Kaba bölge ızgarası: gizlilik ile kullanışlılık arasındaki denge. |
+| 8 | `…115028_cats_and_sightings.sql:200` | **Tuzak:** `ST_MakePoint(boylam, enlem)` sırası. |
+| 9 | `…115028_cats_and_sightings.sql:212` | Fonksiyonlarda `EXECUTE` izni herkese varsayılan açık gelir. |
+| 10 | `…115028_cats_and_sightings.sql:78` | Yabancı anahtarlara indeksi neden elle ekliyoruz? |
+| 11 | `…115028_cats_and_sightings.sql:129` | GiST mekânsal indeks. |
+| 12 | `…115048_social.sql:16` | İfade üzerine benzersiz indeks (`lower(trim(name))`). |
+| 13 | `…115048_social.sql:43` | Oyları sayaç yerine tabloda tutmak. |
+| 14 | `…115048_social.sql:128` | Satırlar arası değil, satır içi tutarlılık kontrolü (`check`). |
 
 ### Yeni kavramlar
 
@@ -128,6 +128,32 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 - Kayıt sırasında geçersiz bir `username` gönderilirse `check` kısıtı yüzünden kayıt tümüyle başarısız olur. Bu yüzden kayıt ekranı adı önceden doğrulayacak.
 - Fotoğraflar için Storage bucket'ı Sprint 2'de eklenecek.
 
+### Uygulama ve doğrulama (2026-12-11)
+
+**Dosya adları değişti.** Supabase MCP, migration'ları kendi zaman damgasıyla kaydediyor. Yerel dosyalar uzak kayıtla aynı adı taşısın diye yeniden adlandırıldı. Aksi hâlde ileride `supabase db push` komutu bunları "uygulanmamış" sanıp ikinci kez çalıştırmaya kalkardı.
+
+**Gizlilik testi:** `supabase/tests/gizlilik_testi.sql`. Sahte bir kullanıcı oluşturuyor, onun yetkisiyle işlem yapıyor, sonunda her şeyi geri alıyor. 11 kontrolün hepsi geçti:
+
+| # | Kontrol | Sonuç |
+|---|---|---|
+| 1 | Kayıt olunca profil oluşuyor mu? (`Test_Kedi` → `test_kedi`) | ✓ |
+| 2 | `create_sighting()` yalnızca id döndürüyor mu? | ✓ |
+| 3 | Kullanıcı tam konum tablosunu okuyabiliyor mu? | ✓ reddedildi |
+| 4 | `sightings` tablosuna doğrudan insert | ✓ reddedildi |
+| 5 | `photo_path` güncelleme (sütun izni yok) | ✓ reddedildi |
+| 6 | Normal kedi haritada görünüyor mu? | ✓ 1 bölge |
+| 7 | Kullanıcı `legend_score` değiştirebiliyor mu? | ✓ reddedildi |
+| 8 | Yavru kedi haritada gizleniyor mu? (kural 3) | ✓ 0 bölge |
+| 9–10 | Giriş yapmamış kullanıcı veri ya da harita görebiliyor mu? | ✓ reddedildi |
+| 11 | 40.98712, 29.02534 → 40.9875, 29.0258 (kaba bölge) | ✓ |
+
+**Denetim (advisors) sonuçları:**
+
+- *Güvenlik · INFO · "RLS açık ama politika yok"* (`private.sighting_locations`): **Bilinçli.** Bu tabloyu kimsenin okuyamaması istenen davranış.
+- *Güvenlik · WARN · "Giriş yapmış kullanıcı SECURITY DEFINER fonksiyon çalıştırabiliyor"* (`create_sighting`, `map_regions`): **Bilinçli.** İkisi de istemcinin çağırması için yazıldı. İçlerinde `auth.uid()` kontrolü var, `anon` rolünün çalıştırma izni yok. Daha sıkı bir yol da var: gövdeyi `private` şemasına taşıyıp `public`'te yalnızca `security invoker` bir sarmalayıcı bırakmak. Sprint 3'te eşleştirme fonksiyonu yazılırken bu kalıba geçilebilir.
+- *Performans · INFO · "İndekssiz yabancı anahtar"* (`cats.discovered_by`, `name_suggestions.user_id`): **Gerçek eksik.** Migration 2'de "yabancı anahtara indeksi elle ekle" diye ÖĞREN notu yazdığım hâlde bu ikisini atlamışım. Denetim aracının değerini gösteren iyi bir örnek. Düzeltmesi 4. migration'da (`…121752_fk_indexes.sql`, uygulandı); uygulanmış dosyalar değiştirilmedi. Yeniden çalıştırılan denetimde bu uyarı kayboldu.
+- *Performans · INFO · "Kullanılmayan indeks"*: Veri tabanı boş olduğu için normal. Gerçek kullanım başlayınca anlam kazanır.
+
 ### Test soru adayları
 
 - `alter table … enable row level security` satırını unutursak, politikalar yazılmış olsa bile ne olur?
@@ -139,6 +165,8 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 - `welfare_reports` için neden `grant update` yerine `grant update (status, resolved_at)` yazdık?
 - `ST_MakePoint(p_lat, p_lng)` yazsaydık İstanbul'daki bir kedi haritada nereye düşerdi?
 - `follows` tablosunda select politikası neden herkese değil de yalnızca sahibine açık?
+- Uzak projeye uygulanmış bir migration'da hata bulunca neden dosyayı düzenlemek yerine yeni bir migration yazıyoruz?
+- Gizlilik testi neden sonunda bilerek hata fırlatıyor?
 - `name_votes` yerine `name_suggestions` tablosuna bir `vote_count` sütunu ekleseydik ne kaybederdik?
 
 ### Test sonucu

@@ -98,7 +98,11 @@ Kullanıcı düzeyinde kurulu resmî eklentiler: `dart-and-flutter` (Flutter tak
 
 - [x] Proje klasörü ve belgeler
 - [x] Flutter projesi oluşturma (`app/`)
-- [ ] Sprint 1: Tasarım sistemi (yukarıdaki renkler, açık/karanlık tema), Supabase projesi, giriş/kayıt, veri tabanı şeması
+- [ ] Sprint 1
+  - [x] Tasarım sistemi (renkler, açık/karanlık tema)
+  - [x] Supabase projesi: `cat-catcher`, Frankfurt, ref `hglmgfnltftqglxxqlpm`
+  - [x] Veri tabanı şeması (migration 1–4 uygulandı; gizlilik testi `supabase/tests/gizlilik_testi.sql`)
+  - [ ] Giriş/kayıt
 - Sonraki sprintler: `docs/DEVIR_NOTU.md` bölüm 9
 
 *(Her sprint sonunda bu bölümü güncelle.)*
