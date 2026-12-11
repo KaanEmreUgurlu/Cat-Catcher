@@ -64,6 +64,19 @@ Okunabilirlik kuralı: metin kontrastı en az 4,5:1. `#ADADC9` ve `#7C6E7F` kü�
 - **Dil:** Türkçe ve İngilizce (l10n). Arayüz metinlerini koda gömme.
 - **Gizli bilgiler:** Supabase anahtarları `.env` dosyasında durur; `.env` asla commit edilmez.
 
+## Claude araçları (skill ve MCP)
+
+Kullanıcı düzeyinde kurulu resmî eklentiler: `dart-and-flutter` (Flutter takımı: Flutter/Dart skill'leri ve Dart MCP sunucusu), `supabase` ve `postgres-best-practices` (Supabase).
+
+- **Veri tabanı işinden önce** (tablo, migration, RLS, index, PostGIS, trigger, fonksiyon) `supabase` ve `supabase-postgres-best-practices` skill'lerini yükle. Gizlilik kuralları RLS'e dayandığı için bu adım atlanmaz. Supabase skill'indeki istemci örnekleri JS içindir; Flutter tarafında `supabase_flutter` paketi kullanılır.
+- **Flutter işlerinde** ilgili resmî skill'i kullan: l10n → `flutter-setup-localization`, widget testi → `flutter-add-widget-test`, layout hatası → `flutter-fix-layout-issues`, mimari → `flutter-apply-architecture-best-practices`. Skill'ler Material örnekleri verse de bu dosyadaki iOS/Cupertino ve tasarım sistemi kuralları önceliklidir.
+- **Arayüz işlerinde** kullanıcı düzeyindeki `mobile-design` skill'inden dokunma, performans ve iOS (HIG) ilkeleri için yararlan. Skill'in "önce sor" listesindeki platform (iOS öncelikli), framework (Flutter) ve gezinme (`CupertinoTabBar`) soruları bu dosyada yanıtlı; yeniden sorma. Skill'in genel renk ve tipografi önerileri yerine bu dosyadaki tasarım sistemi ve sistem fontu kuralı geçerlidir.
+- **Hot reload (Flutter'ın resmî kuralı):** `app/lib/` altındaki bir `.dart` dosyasını değiştirdikten sonra, çalışan bir uygulama varsa Dart MCP sunucusunun `dtd` aracıyla ona bağlan ve:
+  - arayüz (`build` metotları dahil) ya da basit bir metot değiştiyse `hot_reload`,
+  - `main()`, `initState`, global/statik durum ya da temel mantık değiştiyse `hot_restart` çalıştır.
+  - `lib/` dışındaki dosyalarda (`test/`, `integration_test/` vb.) ve yalnızca yorum/boşluk değişikliğinde tetikleme.
+- Dart kodu değiştikten sonra `analyze_files` (ya da `dart analyze`) ile yeni uyarı kalmadığını kontrol et.
+
 ## Kesin kurallar (gizlilik)
 
 1. **Tam konum asla istemciye gönderilmez.** Tam koordinat yalnızca veri tabanında kalır; uygulama kaba bölge veren görünümden okur. Bu kural RLS ile korunur.
