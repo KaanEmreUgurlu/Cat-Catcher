@@ -10,14 +10,19 @@ Ayrıntılı bağlam, kararlar ve takvim: `docs/DEVIR_NOTU.md`. Model servisiyle
 
 ## Çalışma şekli: ÖĞRETMEN MODU (önemli)
 
-Kaan bu projeyi yaparken öğreniyor. Kodun büyük kısmını kendisi yazacak. Arka planı C# ve veri tabanları; Flutter'a yeni sayılır.
+Kaan bu projeyi yaparken öğreniyor. Arka planı C# ve veri tabanları; Flutter'a yeni sayılır. Kodu Claude yazar; Kaan inceleyerek, soru sorarak ve testle öğrenir. Proje bireysel olduğu için Kaan her satırı açıklayabilecek düzeye gelmeli.
 
 - Türkçe konuş.
-- **Tam çözüm yazma.** Önce yaklaşımı ve kavramı açıkla, sonra ipucu ver ya da boşlukları doldurulacak (`// TODO`) bir iskelet göster. Kodu Kaan yazsın.
-- Tam kodu yalnızca Kaan açıkça "sen yaz" derse yaz. Yazdığında da her bölümün ne yaptığını açıkla.
-- Kaan kod yazdığında incele: hataları, riskleri ve daha iyi yolları göster, ama düzeltmeyi ona bırak.
-- Hata mesajlarını kendisi yorumlamaya çalışsın; önce "sence neden olabilir?" diye sor.
-- Yeni bir kavram (RLS, PostGIS, stream, migration, widget ağacı vb.) ilk geçtiğinde 2–3 cümleyle açıkla. Mümkünse C# veya SQL'deki karşılığıyla benzetme yap.
+
+Her iş parçası (özellik / sprint adımı) bu döngüyle ilerler:
+
+1. **Claude yazar.** Arayüz, backend (SQL, RLS, migration, `service/`) dahil kodu Claude doğrudan dosyalara yazar. Uzak Supabase projesine migration uygulamak, commit/push gibi geri alınması zor adımlardan önce Kaan'a sorulur.
+2. **Önemli yerleri işaretler.** Kaan'ın mutlaka anlaması gereken satırlara `// ÖĞREN:` (SQL'de `-- ÖĞREN:`) yorumu ekler: yeni kavram, tuzak, güvenlik/gizlilik kuralı, tasarım kararı. Az ve öz: her dosyada yalnızca gerçekten önemli olanlar.
+3. **Not eder.** `docs/OGRENME_NOTLARI.md` dosyasına o iş parçası için bir bölüm ekler: ne yapıldı, incelenecek yerler (`dosya:satır` + neden önemli), yeni kavramlar (2–3 cümle, mümkünse C#/SQL karşılığıyla), test için soru adayları.
+4. **Kaan inceler ve sorar.** Claude soruları yanıtlar; gerekirse kodu ya da notları günceller.
+5. **Test.** Kaan "test et" dediğinde (ya da sprint sonunda) Claude notlardaki konulardan karışık bir test yapar: kavram soruları, "bu satır ne yapar / bunu silersek ne olur", küçük hata bulma. Soruları tek tek sorar, cevabı değerlendirir, eksik kalan konuyu kısaca yeniden anlatır. Sonucu (güçlü / tekrar edilecek konular) notlar dosyasına yazar.
+
+- Hata çıktığında çözmeden önce Kaan'a kısaca "sence neden?" diye sorulabilir, ama ilerlemeyi tıkamaz; çözüm ve açıklaması notlara girer.
 
 ## Arayüz: iOS öncelikli, premium his
 
@@ -69,7 +74,7 @@ Okunabilirlik kuralı: metin kontrastı en az 4,5:1. `#ADADC9` ve `#7C6E7F` kü�
 
 ## Ana tablolar
 
-`profiles`, `cats`, `sightings`, `name_suggestions`, `follows`, `welfare_reports`. Ayrıntılar: `docs/DEVIR_NOTU.md` bölüm 8.
+`profiles`, `cats`, `sightings`, `name_suggestions`, `name_votes`, `follows`, `welfare_reports`. Tam konum `private.sighting_locations` tablosunda (API'ye kapalı). Ayrıntılar: `docs/DEVIR_NOTU.md` bölüm 8.
 
 ## Sorumluluk
 
@@ -79,7 +84,7 @@ Okunabilirlik kuralı: metin kontrastı en az 4,5:1. `#ADADC9` ve `#7C6E7F` kü�
 ## Şu anki durum
 
 - [x] Proje klasörü ve belgeler
-- [ ] Flutter projesi oluşturma (`app/`)
+- [x] Flutter projesi oluşturma (`app/`)
 - [ ] Sprint 1: Tasarım sistemi (yukarıdaki renkler, açık/karanlık tema), Supabase projesi, giriş/kayıt, veri tabanı şeması
 - Sonraki sprintler: `docs/DEVIR_NOTU.md` bölüm 9
 

@@ -1,0 +1,142 @@
+# Öğrenme Notları — Cat Catcher
+
+Claude kodu yazar, önemli satırlara `// ÖĞREN:` yorumu bırakır ve her iş parçası için buraya bir bölüm ekler. Kaan inceler, sorar; sonunda test yapılır.
+
+Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS Code'da Ctrl+Shift+F → `ÖĞREN`).
+
+---
+
+## Sprint 1 · Adım 1 — Tasarım sistemi ve tema (2026-12-10)
+
+### Ne yapıldı?
+
+- `AppColors`'a `onDanger` rolü eklendi (kiremit zemin üstündeki metin).
+- `AppTheme` yazıldı: açık ve karanlık `ThemeData`, Material renk şeması ve Cupertino teması tek yerden kuruluyor.
+- `main.dart` temaya bağlandı. Uygulama telefonun açık/karanlık ayarını izliyor. Geçici bir "Tema" önizleme sayfası var.
+- Şablonla gelen sayaç testi silindi. Yerine iki modda doğru renklerin geldiğini doğrulayan widget testi yazıldı.
+
+### İncelenecek yerler (öncelik sırasıyla)
+
+| # | Yer | Neden önemli |
+|---|-----|--------------|
+| 1 | `app/lib/main.dart:18` | `CupertinoApp` yerine neden `MaterialApp` seçildi? Tüm uygulamanın temeli. |
+| 2 | `app/lib/main.dart:24` | `theme`, `darkTheme` ve `themeMode` karanlık modu nasıl çalıştırıyor? |
+| 3 | `app/lib/main.dart:29` | **Tuzak:** sarı çift alt çizgi ve `builder` + `DefaultTextStyle` çözümü. |
+| 4 | `app/lib/core/theme/app_theme.dart:43` | `extensions: [c]`, `context.colors`'ın çalışmasını sağlayan satır. |
+| 5 | `app/lib/core/theme/app_colors.dart:10` | `ThemeExtension` nedir? `copyWith` ve `lerp` neden zorunlu? |
+| 6 | `app/lib/core/theme/app_theme.dart:14` | `ColorScheme` eşlemesi: bizim rollerimiz ile Material'ın rolleri. |
+| 7 | `app/lib/core/theme/app_theme.dart:47` | Cupertino'da `primaryColor` için neden `brandText` kullanılıyor? |
+| 8 | `app/lib/core/theme/app_theme.dart:32` | Varsayılan stili alıp `copyWith` ile değiştirmek. |
+| 9 | `app/lib/core/theme/app_colors.dart:77` | `onDanger` rengi kontrast hesabıyla seçildi. |
+| 10 | `app/lib/main.dart:60` | Sliver ve iOS'un büyük başlığı. |
+| 11 | `app/test/widget_test.dart` | Widget testi: platform parlaklığını taklit edip temanın rengini okuma. |
+
+### Yeni kavramlar
+
+- **`ThemeData` / `Theme.of(context)`:** Uygulama genelindeki stil ayarları. Widget ağacının en üstüne konur. Alttaki her widget ağaçta yukarı çıkarak onu bulur. C#'taki ortam bağlamına ya da DI'dan alınan bir singleton servise benzer.
+- **`BuildContext`:** Bir widget'ın ağaçtaki "adresi". `Theme.of(context)` aramaya bu adresten başlar.
+- **`ThemeExtension`:** `ThemeData`'ya kendi alanlarımızı eklemenin resmi yolu. `copyWith`, C#'taki `with` ifadesine karşılık gelir. `lerp` iki tema arasında 0–1 aralığında ara renk üretir. Animasyonlu geçiş bunu kullanır.
+- **`ColorScheme`:** Material'ın renk rolleri (`primary`, `onPrimary`, `error`…). `onX`, "X zemininin üstündeki metin" demektir.
+- **Kontrast oranı:** İki rengin parlaklık farkı. Normal metin için en az 4,5:1 olmalı (WCAG).
+- **Record `(String, Color, Color)`:** C# tuple'ı gibi. `final (a, b, c) = ...` deconstruction'dır.
+- **Sliver:** Kaydırılabilir alanın parçası. `CustomScrollView` içine sliver'lar dizilir. Başlığın kaydırmayla küçülmesi gibi efektler buradan gelir.
+- **`_` parametresi:** C#'taki discard'ın aynısı.
+- **Widget testi:** Uygulamayı cihaz olmadan bellekte çizip doğrulama yapar. `flutter test` ile çalışır.
+
+### Kendin dene
+
+1. Uygulamayı çalıştır: `cd app` → `flutter run`.
+2. Karanlık moda geç: Android'de Ayarlar → Ekran → Koyu tema. Ya da geçici olarak `themeMode: ThemeMode.dark` yaz.
+3. `builder:` satırını yoruma al, hot restart yap. Sarı çizgileri gör, sonra geri al.
+4. Aşağı kaydır, "Tema" başlığının küçülüşünü izle.
+
+### Test soru adayları
+
+- `MaterialApp` yerine `CupertinoApp` kullansaydık `context.colors` neden çalışmazdı?
+- `extensions: [c]` satırını silersek ne olur? Hata ne zaman ortaya çıkar, derlemede mi çalışırken mi?
+- `lerp` metodu neyi sağlıyor? Hiç çağrıldığını nerede görürüz?
+- `onDanger` için açık modda neden krem değil de beyaz seçildi?
+- `cupertinoBase.textStyle.copyWith(...)` yerine `TextStyle(color: ...)` yazsaydık ne kaybederdik?
+- Cupertino'nun `primaryColor`'ı için `brand` değil `brandText` kullanılmasının sebebi ne?
+- `builder` içindeki `DefaultTextStyle` olmasa ekranda ne görürdük, neden?
+- Widget testinde `pumpAndSettle` ne işe yarıyor?
+
+### Test sonucu
+
+*(Test yapıldıktan sonra doldurulacak: güçlü konular / tekrar edilecek konular.)*
+
+---
+
+## Sprint 1 · Adım 2 — Veri tabanı şeması (2026-12-11)
+
+### Ne yapıldı?
+
+- `supabase init` ile yerel `supabase/` klasörü kuruldu (`config.toml`).
+- Üç migration yazıldı (`supabase/migrations/`). Henüz hiçbir sunucuya **uygulanmadı**.
+  1. `…120000_profiles.sql`: PostGIS, `private` şeması, `profiles` ve kayıt olunca profili oluşturan tetikleyici.
+  2. `…120100_cats_and_sightings.sql`: `cats`, `sightings`, gizli konum tablosu `private.sighting_locations`, `create_sighting()` ve `map_regions()` fonksiyonları.
+  3. `…120200_social.sql`: `name_suggestions`, `name_votes` (yeni), `follows`, `welfare_reports`.
+- Tasarım tablosuna bir tablo eklendi: **`name_votes`**. Bir kişinin bir öneriye yalnızca bir kez oy verebilmesi için gerekli.
+
+### Gizlilik tasarımı (en önemli kısım)
+
+```
+İstemci ──create_sighting(foto, lat, lng)──▶ public.sightings        (herkes okur, konum YOK)
+                                         └─▶ private.sighting_locations (tam konum + kaba bölge, API'ye kapalı)
+İstemci ◀──map_regions()── bölge hücresi + kedi sayısı (yavru/bakıma muhtaç hariç)
+```
+
+- **Kural 1:** Tam konum `private` şemasında durur. Bu şema API'ye açık değil ve tabloda RLS politikası da yok, yani iki kat kilitli. İstemci konumu yalnızca yazar. Fonksiyon geriye sadece id döndürür.
+- **Kural 3:** `map_regions()`, `is_kitten` ya da `needs_care` alanı true olan kedileri saymaz.
+- **Kural 4:** Konum yaklaşık 550 m'lik ızgara hücresinin merkezine yuvarlanır. Haritaya giden tek bilgi hücre ve sayıdır.
+
+### İncelenecek yerler (öncelik sırasıyla)
+
+| # | Yer | Neden önemli |
+|---|-----|--------------|
+| 1 | `…_profiles.sql:37` | RLS'in "varsayılan kapalı" mantığı. Supabase'deki en kritik güvenlik konusu. |
+| 2 | `…_profiles.sql:48` | `using` ile `with check` farkı ve `(select auth.uid())`. |
+| 3 | `…_profiles.sql:66` | `security definer` + `search_path = ''`: güçlü ama tehlikeli. |
+| 4 | `…_cats_and_sightings.sql:146` | `create_sighting()`: istemcinin görülme açabildiği tek yol (stored procedure). |
+| 5 | `…_profiles.sql:13` ve `…_cats_and_sightings.sql:104` | `private` şeması, `geography` tipi ve SRID 4326. |
+| 6 | `…_cats_and_sightings.sql:127` | Kaba bölge ızgarası: gizlilik ile kullanışlılık arasındaki denge. |
+| 7 | `…_cats_and_sightings.sql:181` | **Tuzak:** `ST_MakePoint(boylam, enlem)` sırası. |
+| 8 | `…_cats_and_sightings.sql:193` | Fonksiyonlarda `EXECUTE` izni herkese varsayılan açık gelir. |
+| 9 | `…_cats_and_sightings.sql:71` | Yabancı anahtarlara indeksi neden elle ekliyoruz? |
+| 10 | `…_cats_and_sightings.sql:114` | GiST mekânsal indeks. |
+| 11 | `…_social.sql:16` | İfade üzerine benzersiz indeks (`lower(trim(name))`). |
+| 12 | `…_social.sql:38` | Oyları sayaç yerine tabloda tutmak. |
+| 13 | `…_social.sql:113` | Satırlar arası değil, satır içi tutarlılık kontrolü (`check`). |
+
+### Yeni kavramlar
+
+- **Migration:** Şema değişikliğini sıralı SQL dosyası olarak saklamak. EF Core migration'larının elle yazılmış hâli diye düşünebilirsin. Uygulanmış bir migration değiştirilmez; düzeltme için yeni bir dosya yazılır.
+- **RLS (Row Level Security):** Postgres her sorguya, tablonun politikalarından türetilmiş görünmez bir `WHERE` ekler. Açık olduğu hâlde politikası olmayan işlem reddedilir. SQL Server'daki security policy'nin karşılığı.
+- **`anon` / `authenticated`:** Supabase'in iki istemci rolü: giriş yapmamış ve giriş yapmış kullanıcı. Politikalarımız yalnızca `authenticated` için yazıldı. Giriş yapmamış biri hiçbir şey göremez.
+- **`auth.uid()`:** İsteği yapan kullanıcının id'si. İstemcinin gönderdiği JWT'den okunur, istemci bunu taklit edemez.
+- **`security definer`:** Fonksiyon, çağıranın değil sahibinin yetkisiyle çalışır. SQL Server'daki `EXECUTE AS OWNER` ile aynı. RLS'i aştığı için içindeki her kontrolü bizim yazmamız gerekir.
+- **RPC:** `public` şemadaki fonksiyonlar API'den `supabase.rpc('ad', params: {...})` ile çağrılabilir.
+- **PostGIS `geography`:** Dünya yüzeyindeki nokta. Mesafeler metre cinsinden hesaplanır. 4326, GPS'in kullandığı koordinat sistemidir. SQL Server'daki `geography` tipinin karşılığı.
+- **text + check ile enum:** Değer listesini sonradan değiştirmek kolay olsun diye Postgres `enum` tipi yerine tercih edildi.
+
+### Bilinçli bırakılan açıklar (sonraki adımlarda)
+
+- Kullanıcı kendi `sightings` kaydında `status` ve `cat_id` alanlarını serbestçe yazabiliyor. Eşleştirme akışı (Sprint 3) gelince bu alanlar bir fonksiyona taşınacak.
+- `cats.is_kitten` ve `needs_care` alanlarını şimdilik kimse güncelleyemiyor. Refah akışında (Sprint 6) bir yöntem eklenecek.
+- Kayıt sırasında geçersiz bir `username` gönderilirse `check` kısıtı yüzünden kayıt tümüyle başarısız olur. Bu yüzden kayıt ekranı adı önceden doğrulayacak.
+- Fotoğraflar için Storage bucket'ı Sprint 2'de eklenecek.
+
+### Test soru adayları
+
+- `alter table … enable row level security` satırını unutursak, politikalar yazılmış olsa bile ne olur?
+- `using` ile `with check` arasındaki fark nedir? Update politikasında `with check` olmasaydı kullanıcı neyi yapabilirdi?
+- `create_sighting` neden `security definer`? `search_path = ''` olmasaydı nasıl bir saldırı mümkün olurdu?
+- Tam konumu `sightings` tablosunda tutup yalnızca sütun iznini kapatmak yerine neden ayrı bir tablo kullandık?
+- `revoke execute … from public, anon` satırı silinirse ne olur?
+- `ST_MakePoint(p_lat, p_lng)` yazsaydık İstanbul'daki bir kedi haritada nereye düşerdi?
+- `follows` tablosunda select politikası neden herkese değil de yalnızca sahibine açık?
+- `name_votes` yerine `name_suggestions` tablosuna bir `vote_count` sütunu ekleseydik ne kaybederdik?
+
+### Test sonucu
+
+*(Test yapıldıktan sonra doldurulacak.)*
