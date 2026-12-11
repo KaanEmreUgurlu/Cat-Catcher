@@ -108,6 +108,12 @@ Kullanıcı düzeyinde kurulu resmî eklentiler: `dart-and-flutter` (Flutter tak
   - [x] Migration 5 (`is_username_available`) uygulandı
   - [x] E-posta doğrulama bağlantısı (deep link), uygulama tarafı
   - [ ] Supabase Dashboard: Redirect URLs listesine deep link adresi (Kaan)
+- [ ] Sprint 2
+  - [x] Fotoğraf, konum, EXIF temizleme, Storage'a yükleme (migration 6)
+  - [x] Eşleştirme servisi kodu (`service/`, FastAPI + DINOv2), sözleşme v0.2
+  - [x] Migration 7 (pgvector, `cat_embeddings`) uygulandı; test `supabase/tests/eslestirme_testi.sql`
+  - [ ] Servisin Hugging Face Spaces'e kurulması (Kaan: hesap ve gizli anahtar)
+  - [ ] Uygulamada `MatchingService` / `HttpMatchingService`
 - Sonraki sprintler: `docs/DEVIR_NOTU.md` bölüm 9
 
 *(Her sprint sonunda bu bölümü güncelle.)*

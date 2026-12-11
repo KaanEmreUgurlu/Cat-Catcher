@@ -314,3 +314,69 @@ SignInScreen (View) ──watch──▶ SignInViewModel ──▶ AuthRepositor
 - `capture()` içinde konum fotoğraftan önce alınsaydı kullanıcı açısından ne değişirdi?
 - `create_sighting` başarısız olunca yüklenen fotoğrafı neden siliyoruz? Silmeseydik ne olurdu?
 - `CaptureStep` yerine `isLoading`, `isUploading` ve `hasError` diye üç `bool` kullansaydık hangi hatalı durum mümkün olurdu?
+
+---
+
+## Sprint 2 · Adım 2 — Eşleştirme servisi ve parmak izleri (2026-12-11)
+
+### Ne yapıldı?
+- **Colab defteri** projeye girdi: `service/notebooks/kedi_tanima_testi.ipynb` (çıktılarıyla; tezde kanıt).
+- **Eşleştirme servisi** (`service/`, Python + FastAPI): defterdeki görüntü işleme hattının birebir kopyası, `/health`, `/match`, `/register`. Hugging Face Spaces'e kurulmak üzere Dockerfile hazır.
+- **Migration 7:** pgvector, `private.sighting_embeddings` tablosu ve yalnızca servisin çağırabildiği üç fonksiyon.
+- **Sözleşme v0.2** (`docs/eslestirme_api.md`): `/match` artık yalnızca `sighting_id` alıyor; kimlik doğrulama, yeni hata kodları, ilk eşikler.
+- 20 servis testi (gerçek model ve Supabase yerine sahteleri).
+
+**Migration 7 uygulandı ve test edildi** (`supabase/tests/eslestirme_testi.sql`, sahte kullanıcılar, sonunda her şey geri alınıyor). 12 kontrolün hepsi geçti:
+
+| # | Kontrol | Sonuç |
+|---|---|---|
+| 1–2 | Uygulama kullanıcısı servis fonksiyonlarını çağıramıyor, parmak izlerini okuyamıyor | ✅ reddedildi |
+| 3 | Boş galeride aday yok (→ `new_cat`) | ✅ 0 aday |
+| 4–5 | Tarçın 200 m yakında, Pamuk aynı vektörle 13 km uzakta → yalnızca Tarçın gelir | ✅ Tarçın, puan 0,950 |
+| 6 | Farklı model sürümüyle kaydedilmiş parmak izleri karşılaştırılmıyor | ✅ 0 aday |
+| 7 | Yarıçap 20 km yapılınca Pamuk da geliyor (filtrenin gerçekten çalıştığının kanıtı) | ✅ 2 aday |
+| 8 | B kullanıcısı A'nın görülmesini eşleştiremiyor | ✅ reddedildi |
+| 9–11 | `/match` olmadan register, olmayan kedi, olmayan görülme | ✅ anlamlı hata kodları |
+| 12 | Kullanıcı `sightings.cat_id`'yi değiştirse de galeri etkilenmiyor | ✅ |
+
+Testte gerçek model yerine elle kurulmuş vektörler var: `[cos a, sin a, 0, …]` ile `[1, 0, …]` arasındaki benzerlik tam olarak `cos a`. Böylece beklenen puan (0,95) önceden biliniyor.
+
+**Henüz yapılmayan:** Servis hiçbir yere kurulmadı; gerçek model bu bilgisayarda hiç çalıştırılmadı. Uygulama tarafı (`HttpMatchingService`) bir sonraki adım.
+
+### İncelenecek yerler
+| Yer | Neden önemli |
+|---|---|
+| `service/app/pipeline.py:75` | `Resize((224, 224))` kediyi kareye uzatıyor. "Hata" gibi görünüyor ama defter de böyle yaptı; düzeltmek sonuçları defterle karşılaştırılamaz yapar. |
+| `service/app/pipeline.py:96` | Defterden **tek bilinçli fark**: kedi bulunamazsa defter tam kareyi kullanıyordu, servis `no_cat` diyor. |
+| `service/app/pipeline.py:16` | `MODEL_VERSION`: ön işlemede tek bir ayar değişirse bu da değişmeli, yoksa farklı uzaylardaki vektörler karşılaştırılır. |
+| `service/app/supabase_gateway.py:49` | Kullanıcı kimliği **gövdeden değil**, JWT'nin Supabase'e doğrulatılmasından geliyor. |
+| `service/app/supabase_gateway.py:39` | Gizli anahtar RLS'i aşar; yalnızca sunucuda durur. |
+| `supabase/migrations/20261211183543_cat_embeddings.sql:17` | Galeri, kullanıcının yazabildiği `sightings.cat_id`'ye değil, servisin yazdığı kendi `cat_id`'sine bakıyor. |
+| `supabase/migrations/…cat_embeddings.sql:75` | Fotoğraf adresi istemciden alınmıyor (SSRF). |
+| `supabase/migrations/…cat_embeddings.sql:128–150` | Konum filtresi ve benzerlik tek SQL sorgusunda; tam konum fonksiyondan hiç çıkmıyor. |
+| `supabase/migrations/…cat_embeddings.sql:189` | `public` şemasında ama yalnızca `service_role` çalıştırabiliyor. |
+| `service/app/main.py:69` | Neden `async def` değil de `def`? |
+
+### Yeni kavramlar
+- **Embedding (parmak izi):** Resmi özetleyen sabit uzunlukta sayı dizisi (burada 384). Benzer kediler → benzer yönü gösteren vektörler. C#'ta `float[384]` gibi düşün; karşılaştırma iki dizinin çarpımı.
+- **Kosinüs benzerliği / uzaklığı:** Benzerlik = iki vektör arasındaki açının kosinüsü (1 = aynı yön). pgvector'ün `<=>` operatörü **uzaklık** verir: `benzerlik = 1 - uzaklık`.
+- **L2 normalizasyon:** Vektörün uzunluğunu 1'e eşitlemek. Sonrasında kosinüs benzerliği düz bir çarpıma dönüşür.
+- **pgvector:** Postgres'e `vector` tipi ekleyen eklenti. Konum filtresi (PostGIS) ile aynı `WHERE` içinde kullanılabildiği için ayrı bir vektör veri tabanına gerek kalmadı.
+- **Kesin arama vs. HNSW:** HNSW büyük tablolarda hızlı ama *yaklaşık* sonuç verir. Biz önce 1,5 km'ye daraltıp kalanı tek tek karşılaştırıyoruz: kesin ve tezde tekrarlanabilir.
+- **SSRF (Server-Side Request Forgery):** Sunucunun, kullanıcının verdiği bir adrese istek atması. Saldırgan iç ağdaki adresleri verip sunucuyu kendi adına çalıştırabilir. Çözüm: adresi istemciden almamak.
+- **Bağımlılık enjeksiyonu (Python):** `create_app(embedder=..., gateway=...)`. C#'taki constructor injection'ın aynısı; testler sahtelerini veriyor.
+- **Protocol (Python):** C#'taki `interface`. `Embedder` ve `Gateway` birer Protocol; sahteler aynı metotları sağladığı sürece yerine geçebilir.
+
+### Bilerek açık bırakılanlar
+- **Eşikler kolay testten:** Gerçek İstanbul fotoğraflarıyla, "farklı gün" testiyle yeniden ölçülecek (tez deneyi).
+- **Arka plan:** Defter, modelin kediden çok arka plana baktığını gösteriyordu. Segmentasyon (yalnızca kedi pikselleri) tezdeki araştırma sorusu.
+- **Yavru/hasta kediler:** Eşleştirme adaylarında gösteriliyor; aday listesi kullanıcının kendi konumuna yakın kedileri verdiği için yeni bir konum sızdırmıyor, ama Sprint 3'te ekran tasarlanırken yeniden bakılmalı.
+- **`ultralytics` AGPL-3.0:** Depo herkese açık kaldığı sürece sorun yok (`service/README.md`).
+
+### Test için soru adayları
+1. `MODEL_VERSION`'ı değiştirmeden kırpma payını %10'dan %20'ye çıkarsak ne olur?
+2. Servis neden fotoğrafın adresini ve konumu uygulamadan almıyor? İki ayrı sebep söyle.
+3. `1 - (a <=> b)` neden var? `<=>` tek başına ne döndürür?
+4. Kullanıcı `sightings.cat_id`'yi başka bir kediye çevirirse eşleştirme galerisi bozulur mu? Neden?
+5. `/match` çağrılmadan `/register` çağrılırsa ne olur, hangi satır bunu yakalar?
+6. Testler neden torch kurmadan çalışabiliyor?

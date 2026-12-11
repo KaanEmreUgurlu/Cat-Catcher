@@ -1,0 +1,10 @@
+# Çalışma zamanı bağımlılıkları (Docker imajı, Python 3.11).
+# Sürümler sabit: tezdeki deney sonuçları tekrar üretilebilsin diye.
+# torch ve torchvision ayrıca, CPU sürümü olarak Dockerfile'da kurulur.
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+httpx==0.28.1
+pydantic==2.10.3
+pillow==11.0.0
+numpy==2.1.3
+ultralytics==8.3.40

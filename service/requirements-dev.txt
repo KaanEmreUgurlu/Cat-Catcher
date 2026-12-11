@@ -1,0 +1,6 @@
+# Yerel testler için (model gerektirmez; torch kurulmaz).
+fastapi
+httpx
+pydantic
+pytest
+pillow
