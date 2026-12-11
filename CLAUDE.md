@@ -59,7 +59,9 @@ Okunabilirlik kuralı: metin kontrastı en az 4,5:1. `#ADADC9` ve `#7C6E7F` kü�
 
 - **Klasör yapısı (monorepo):** `app/` (Flutter), `service/` (FastAPI eşleştirme servisi), `supabase/` (migration'lar), `docs/`.
 - **Supabase:** Auth, Postgres + PostGIS, Storage, ileride pgvector. Şema değişiklikleri yalnızca migration ile yapılır.
-- **Paketler:** `flutter_map`, `geolocator`, `image_picker`, FCM.
+- **Mimari:** MVVM + `provider`. View yalnızca çizer; durum ViewModel'de (`ChangeNotifier`); veri `data/repositories/` üzerinden. Klasörler: `lib/core/` (tema, ayar), `lib/data/`, `lib/ui/<özellik>/{view_models,widgets}/`, `lib/l10n/`.
+- **Paketler:** `supabase_flutter`, `provider`, `flutter_map`, `geolocator`, `image_picker`, FCM.
+- **Çalıştırma:** `flutter run --dart-define-from-file=.env` (VS Code'da F5 bunu yapar).
 - **Eşleştirme:** Uygulama yalnızca soyut `MatchingService` arayüzüyle konuşur (`MockMatchingService` → ileride `HttpMatchingService`). Sözleşme dışına çıkma; değişiklik gerekirse önce `docs/eslestirme_api.md` güncellenir.
 - **Dil:** Türkçe ve İngilizce (l10n). Arayüz metinlerini koda gömme.
 - **Gizli bilgiler:** Supabase anahtarları `.env` dosyasında durur; `.env` asla commit edilmez.
@@ -102,7 +104,9 @@ Kullanıcı düzeyinde kurulu resmî eklentiler: `dart-and-flutter` (Flutter tak
   - [x] Tasarım sistemi (renkler, açık/karanlık tema)
   - [x] Supabase projesi: `cat-catcher`, Frankfurt, ref `hglmgfnltftqglxxqlpm`
   - [x] Veri tabanı şeması (migration 1–4 uygulandı; gizlilik testi `supabase/tests/gizlilik_testi.sql`)
-  - [ ] Giriş/kayıt
+  - [x] Mimari (MVVM + provider), l10n (TR/EN), giriş/kayıt ekranları ve testleri
+  - [x] Migration 5 (`is_username_available`) uygulandı
+  - [ ] E-posta doğrulama bağlantısı (deep link)
 - Sonraki sprintler: `docs/DEVIR_NOTU.md` bölüm 9
 
 *(Her sprint sonunda bu bölümü güncelle.)*

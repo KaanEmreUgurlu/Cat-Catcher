@@ -1,0 +1,7 @@
+# ÖĞREN: Flutter bu dosyaya bakıp lib/l10n/*.arb dosyalarından tip güvenli
+# bir AppLocalizations sınıfı üretir (C#'taki .resx → Resources.Designer.cs).
+# Şablon Türkçe: yeni metin önce app_tr.arb'ye, açıklamasıyla birlikte eklenir.
+arb-dir: lib/l10n
+template-arb-file: app_tr.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false

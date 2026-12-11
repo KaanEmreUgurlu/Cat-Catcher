@@ -1,1 +1,4 @@
 .env
+# VS Code: kişisel ayarlar hariç, çalıştırma ayarı paylaşılır
+.vscode/*
+!.vscode/launch.json

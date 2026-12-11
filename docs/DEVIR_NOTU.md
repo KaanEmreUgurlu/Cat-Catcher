@@ -193,7 +193,7 @@ Sokak köpekleri. Türkiye'de şu an hukuki ve siyasi açıdan çok hassas bir k
 ## 8. Teknik mimari 💡
 
 - **Klasör yapısı (monorepo):** `app/` (Flutter), `service/` (FastAPI), `supabase/` (migration'lar), `docs/`
-- **Flutter:** iOS'ta Cupertino bileşenleri; tasarım sistemi `AppColors`, `AppRadius`, `AppSpacing`, `AppTheme` (bölüm 5'teki palet, açık ve karanlık tema). Durum yönetimi ❓
+- **Flutter:** iOS'ta Cupertino bileşenleri; tasarım sistemi `AppColors`, `AppRadius`, `AppSpacing`, `AppTheme` (bölüm 5'teki palet, açık ve karanlık tema). Durum yönetimi: MVVM + provider ✅ (11 Aralık 2026)
 - **Supabase:** Auth, Postgres + **PostGIS** (konum), Storage (fotoğraflar), ileride **pgvector** (parmak izleri)
 - **Paketler:** `flutter_map` (OpenStreetMap; API anahtarı ve faturalandırma gerektirmiyor), `geolocator`, `image_picker`, FCM (bildirimler)
 - **Eşleştirme:** Uygulama soyut bir `MatchingService` arayüzüyle konuşur. Arkasında önce `MockMatchingService`, sonra `HttpMatchingService` olur; değişiklik tek satır.
@@ -341,7 +341,7 @@ Ara raporda (Tablo 7) danışmana bu takvim sunuldu; buna uymak önemli.
 - [ ] Pilot semt (öneri: Kadıköy–Moda)
 - [ ] Fotoğraf toplama yeri: Kütahya mı, İstanbul'da iki farklı semt mi? (bölüm 11)
 - [ ] İstanbul'da kalınacak dönem (kapalı beta buna göre planlanacak)
-- [ ] Durum yönetimi kütüphanesi
+- [x] Durum yönetimi kütüphanesi: MVVM + provider (11 Aralık 2026)
 - [ ] Model seçimi: DINOv2 mi, MegaDescriptor mı? Kendi verisiyle yapılacak teste göre karar verilecek.
 - [ ] Kayıp kedi bulma MVP'ye girecek mi?
 - [ ] FastAPI servisinin nerede barındırılacağı ve kimlik doğrulama

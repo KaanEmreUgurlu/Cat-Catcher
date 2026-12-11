@@ -172,3 +172,87 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 ### Test sonucu
 
 *(Test yapıldıktan sonra doldurulacak.)*
+
+---
+
+## Sprint 1 · Adım 3 — Giriş/kayıt, mimari ve l10n (2026-12-11)
+
+### Alınan kararlar
+
+- **Mimari: MVVM + provider.** Flutter takımının resmî önerisi. Ekran (View) yalnızca çizer. Durum ve davranış ViewModel'de (`ChangeNotifier`) durur. Veriye Repository üzerinden erişilir. WPF'teki MVVM ile aynı fikir.
+- **Giriş yolu: e-posta + şifre.** Apple ve Google ile giriş beta öncesinde birlikte eklenecek. App Store, Google girişi sunan bir uygulamada Apple girişini de zorunlu tutuyor.
+
+### Ne yapıldı?
+
+- **l10n:** `app/l10n.yaml`, `lib/l10n/app_tr.arb` (şablon) ve `app_en.arb`. Arayüzde koda gömülü metin yok.
+- **Supabase bağlantısı:** `.env` dosyasından `--dart-define-from-file` ile okunuyor. VS Code'da F5 bunu otomatik yapıyor (`.vscode/launch.json`).
+- **Veri katmanı:** `AuthRepository` (arayüz) ve `SupabaseAuthRepository` (gerçek uygulama).
+- **Ekranlar:** `SignInScreen`, `SignUpScreen` (doğrulama e-postası bilgisiyle birlikte) ve geçici `HomeScreen`. `AuthGate` oturuma göre ekranı seçiyor.
+- **Ortak bileşenler:** `PrimaryButton` (titreşimli), `AppTextField`, `ErrorText`.
+- **Testler (17, hepsi geçiyor):** ViewModel birim testleri ve widget testleri. Hepsi `FakeAuthRepository` ile çalışıyor, internete çıkmıyor.
+- **Migration 5 (`is_username_available`):** Uygulandı. Giriş yapmamış kullanıcıyla denendi: ad boşken `true`, alınınca `false` (`Tarcin_Fan ` → `tarcin_fan` eşleşmesi dahil).
+- **Geçici `ThemePreviewPage` silindi.** Adım 1 notlarındaki `main.dart:…` referansları artık `app.dart` içinde (`MaterialApp`, `builder`). `CALISMA_KILAVUZU.md`, Adım 1'in hâlini anlatıyor.
+
+### Katmanlar
+
+```
+SignInScreen (View) ──watch──▶ SignInViewModel ──▶ AuthRepository (arayüz)
+                                                      ├─ SupabaseAuthRepository  (uygulama)
+                                                      └─ FakeAuthRepository      (testler)
+```
+
+### İncelenecek yerler (öncelik sırasıyla)
+
+| # | Yer | Neden önemli |
+|---|-----|--------------|
+| 1 | `app/lib/ui/auth/view_models/sign_in_view_model.dart:7` | ViewModel ve `ChangeNotifier` (INotifyPropertyChanged karşılığı). |
+| 2 | `app/lib/data/repositories/auth_repository.dart:5` | Arayüz + iki uygulama: test edilebilirliğin temeli. |
+| 3 | `app/lib/ui/auth/widgets/sign_in_screen.dart:19` | Provider'ın `watch` / `read` kuralı. |
+| 4 | `app/lib/ui/auth/view_models/sign_in_view_model.dart:73` | **Tuzak:** dispose edilmiş ViewModel'e `notifyListeners()`. |
+| 5 | `app/lib/ui/auth/widgets/sign_up_screen.dart:59` | **Tuzak:** `await` sonrası `context.mounted` kontrolü. |
+| 6 | `app/lib/app.dart:60` | Stream'i neden `initState`'te bir kez alıyoruz? |
+| 7 | `app/lib/ui/auth/widgets/sign_up_screen.dart:18` | `ChangeNotifierProvider` ile bağımlılık enjeksiyonu. |
+| 8 | `app/lib/data/repositories/supabase_auth_repository.dart:43` | `user_metadata` yetki kararında asla kullanılmaz. |
+| 9 | `app/lib/core/config/env.dart:5` | Anahtarlar derlemede gömülüyor; publishable key neden gizli değil? |
+| 10 | `app/lib/ui/core/widgets/error_text.dart:7` | Kontrast kuralı yüzünden hata metni kiremit değil. |
+| 11 | `app/lib/ui/auth/widgets/auth_messages.dart:6` | Kapsayıcı (exhaustive) switch: çevirisi unutulan hata kalmaz. |
+| 12 | `app/lib/ui/auth/view_models/auth_validators.dart:10` | İstemci ve veri tabanı kuralları aynı olmalı. |
+| 13 | `supabase/migrations/…_username_available.sql:7` | Neden tablo izni değil de dar bir fonksiyon? |
+| 14 | `app/test/fakes/fake_auth_repository.dart:6` | Fake nedir, testte neden gerçek Supabase kullanılmaz? |
+
+### Yeni kavramlar
+
+- **MVVM:** View, ViewModel ve Model ayrımı. ViewModel'de `BuildContext` yoktur, bu yüzden düz birim testiyle test edilir.
+- **`ChangeNotifier` / `notifyListeners()`:** C#'taki `INotifyPropertyChanged` ve `PropertyChanged?.Invoke(...)` ikilisinin karşılığı.
+- **provider:** Nesneleri widget ağacına koyup alttaki widget'lardan erişmeyi sağlar; Flutter'daki DI karşılığı. `watch` abone olur (build içinde), `read` bir kez alır (olaylarda).
+- **Stream:** Zaman içinde gelen olaylar (C#'ta `IObservable<T>` / `IAsyncEnumerable<T>`). `StreamBuilder` her yeni değerde yeniden çizer.
+- **`mounted`:** Widget hâlâ ekranda mı? `await` sonrasında `context` kullanmadan önce bakılır.
+- **l10n / ARB:** Metinler JSON benzeri `.arb` dosyalarında durur. Flutter bunlardan tip güvenli bir `AppLocalizations` sınıfı üretir (C#'taki `.resx`).
+- **`--dart-define-from-file`:** Derleme anında değer verme. `String.fromEnvironment` ile okunur.
+- **Private named parameter (Dart 3.12):** `{required this._repo}`. Alan özel, ama çağıran taraf `repo:` yazar.
+
+### Kendin dene
+
+1. `flutter test` ile 17 testin geçtiğini gör.
+2. VS Code'da F5 ile çalıştır. Kayıt ol, e-postadaki bağlantıya tıkla, giriş yap.
+3. Telefonun dilini İngilizce yap: metinler değişmeli.
+4. `auth_messages.dart` dosyasındaki bir satırı sil ve `dart analyze` çalıştır: derleyici eksik durumu yakalamalı.
+
+### Bilinen eksikler
+
+- Doğrulama e-postasındaki bağlantı, Supabase'in varsayılan site adresine (localhost) gidiyor. Hesap yine de doğrulanıyor; tarayıcıda açılan sayfa boş kalıyor. Uygulamaya geri dönen bağlantı (deep link) ileride eklenecek.
+- Şifre sıfırlama yok (beta öncesi).
+
+### Test soru adayları
+
+- ViewModel neden `BuildContext` almıyor? Alsaydı test yazarken ne olurdu?
+- `context.watch` yerine `context.read` kullansaydık giriş ekranında ne bozulurdu?
+- `_notifyIfAlive` olmasaydı hangi durumda hata alırdık?
+- `AuthGate` içinde `stream: _authRepository.signedInChanges` ifadesi doğrudan `build`'e yazılsaydı ne olurdu?
+- Publishable key uygulamanın içinde duruyor. Biri bu anahtarı alırsa ne yapabilir, ne yapamaz?
+- `isUsernameAvailable` kontrolü yapıldığı hâlde kayıt neden yine "kullanıcı adı alınmış" hatası verebilir?
+- `AuthFailure` enum'una yeni bir değer eklersek derleyici nerede uyarır?
+
+### Test sonucu
+
+*(Test yapıldıktan sonra doldurulacak.)*

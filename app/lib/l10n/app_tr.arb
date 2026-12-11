@@ -1,0 +1,62 @@
+{
+  "@@locale": "tr",
+
+  "appTitle": "Cat Catcher",
+  "@appTitle": { "description": "Uygulama adı (çevrilmez)." },
+  "slogan": "Kediyi değil, anı yakala.",
+  "@slogan": { "description": "Giriş ekranındaki slogan." },
+
+  "authEmailLabel": "E-posta",
+  "@authEmailLabel": { "description": "E-posta alanının etiketi." },
+  "authPasswordLabel": "Şifre",
+  "@authPasswordLabel": { "description": "Şifre alanının etiketi." },
+  "authUsernameLabel": "Kullanıcı adı",
+  "@authUsernameLabel": { "description": "Kullanıcı adı alanının etiketi." },
+  "authUsernameHint": "küçük harf, rakam ve _",
+  "@authUsernameHint": { "description": "Kullanıcı adı alanının ipucu metni." },
+
+  "signInTitle": "Giriş yap",
+  "@signInTitle": { "description": "Giriş ekranının başlığı ve butonu." },
+  "signUpTitle": "Hesap oluştur",
+  "@signUpTitle": { "description": "Kayıt ekranının başlığı ve butonu." },
+  "signInNoAccount": "Hesabın yok mu? Kayıt ol",
+  "@signInNoAccount": { "description": "Giriş ekranından kayıt ekranına geçiş bağlantısı." },
+  "signOut": "Çıkış yap",
+  "@signOut": { "description": "Çıkış butonu." },
+
+  "signUpCheckEmailTitle": "E-postanı kontrol et",
+  "@signUpCheckEmailTitle": { "description": "Kayıttan sonra doğrulama e-postası bilgisinin başlığı." },
+  "signUpCheckEmailBody": "{email} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan sonra giriş yapabilirsin.",
+  "@signUpCheckEmailBody": {
+    "description": "Kayıttan sonra gösterilen açıklama.",
+    "placeholders": { "email": { "type": "String", "example": "kaan@ornek.com" } }
+  },
+  "signUpBackToSignIn": "Girişe dön",
+  "@signUpBackToSignIn": { "description": "Doğrulama bilgisinden giriş ekranına dönüş butonu." },
+
+  "homeSignedIn": "Giriş yaptın. Kamera ve harita sonraki sprintlerde geliyor.",
+  "@homeSignedIn": { "description": "Geçici ana ekran metni." },
+
+  "errorEmailInvalid": "Geçerli bir e-posta adresi gir.",
+  "@errorEmailInvalid": { "description": "E-posta biçimi hatalı." },
+  "errorPasswordTooShort": "Şifre en az 8 karakter olmalı.",
+  "@errorPasswordTooShort": { "description": "Şifre kısa." },
+  "errorUsernameInvalid": "3–20 karakter: küçük harf, rakam ya da _.",
+  "@errorUsernameInvalid": { "description": "Kullanıcı adı biçimi hatalı." },
+  "errorUsernameTaken": "Bu kullanıcı adı alınmış.",
+  "@errorUsernameTaken": { "description": "Kullanıcı adı kullanımda." },
+  "errorInvalidCredentials": "E-posta ya da şifre hatalı.",
+  "@errorInvalidCredentials": { "description": "Giriş bilgileri yanlış." },
+  "errorEmailNotConfirmed": "Önce e-postandaki doğrulama bağlantısına tıkla.",
+  "@errorEmailNotConfirmed": { "description": "E-posta doğrulanmamış." },
+  "errorEmailInUse": "Bu e-posta ile zaten bir hesap var.",
+  "@errorEmailInUse": { "description": "E-posta kullanımda." },
+  "errorWeakPassword": "Bu şifre çok zayıf, başka bir şifre dene.",
+  "@errorWeakPassword": { "description": "Sunucu şifreyi zayıf buldu." },
+  "errorRateLimited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+  "@errorRateLimited": { "description": "Hız sınırı." },
+  "errorNetwork": "Bağlantı kurulamadı. İnternetini kontrol et.",
+  "@errorNetwork": { "description": "Ağ hatası." },
+  "errorUnknown": "Bir şeyler ters gitti. Tekrar dene.",
+  "@errorUnknown": { "description": "Beklenmeyen hata." }
+}
