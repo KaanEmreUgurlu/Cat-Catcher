@@ -4,7 +4,7 @@
 
 - **Uygulamanın adı:** Cat Catcher. Mağaza adı: "Cat Catcher: Istanbul Street Cats"
 - **Slogan:** "Catch the moment, not the cat." / "Kediyi değil, anı yakala." Uygulamadaki "yakalama" her zaman fotoğrafla anı yakalamak demektir; kedilere zarar ya da müdahale çağrıştıran ifadeler kullanma.
-- **Flutter proje adı:** `cat_catcher` · **Paket kimliği öneki:** `com.kaan`
+- **Flutter proje adı:** `cat_catcher` · **Paket kimliği (tüm platformlar):** `com.kaan.catcatcher`. Deep link şeması aynı: `com.kaan.catcatcher://login-callback`
 
 Ayrıntılı bağlam, kararlar ve takvim: `docs/DEVIR_NOTU.md`. Model servisiyle sözleşme: `docs/eslestirme_api.md`.
 
@@ -106,7 +106,8 @@ Kullanıcı düzeyinde kurulu resmî eklentiler: `dart-and-flutter` (Flutter tak
   - [x] Veri tabanı şeması (migration 1–4 uygulandı; gizlilik testi `supabase/tests/gizlilik_testi.sql`)
   - [x] Mimari (MVVM + provider), l10n (TR/EN), giriş/kayıt ekranları ve testleri
   - [x] Migration 5 (`is_username_available`) uygulandı
-  - [ ] E-posta doğrulama bağlantısı (deep link)
+  - [x] E-posta doğrulama bağlantısı (deep link), uygulama tarafı
+  - [ ] Supabase Dashboard: Redirect URLs listesine deep link adresi (Kaan)
 - Sonraki sprintler: `docs/DEVIR_NOTU.md` bölüm 9
 
 *(Her sprint sonunda bu bölümü güncelle.)*

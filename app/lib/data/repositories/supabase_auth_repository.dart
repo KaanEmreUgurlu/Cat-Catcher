@@ -6,6 +6,15 @@ import 'auth_repository.dart';
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this._client);
 
+  /// E-postadaki doğrulama bağlantısının açacağı adres (deep link).
+  // ÖĞREN: Bu adres üç yerde AYNI olmalı: burada, AndroidManifest.xml'deki
+  // intent-filter'da ve ios/Runner/Info.plist'teki CFBundleURLSchemes'te.
+  // Ayrıca Supabase Dashboard'da "Redirect URLs" listesinde olmalı; yoksa
+  // Supabase güvenlik gereği bu adrese yönlendirmez, site adresine gönderir.
+  // Bağlantı uygulamayı açınca supabase_flutter adresteki kodu otomatik
+  // oturuma çevirir; AuthGate de ana ekrana geçer.
+  static const emailRedirectUrl = 'com.kaan.catcatcher://login-callback';
+
   final SupabaseClient _client;
 
   GoTrueClient get _auth => _client.auth;
@@ -40,6 +49,7 @@ class SupabaseAuthRepository implements AuthRepository {
       final response = await _auth.signUp(
         email: email,
         password: password,
+        emailRedirectTo: emailRedirectUrl,
         // ÖĞREN: Bu `data` user_metadata olarak kaydedilir; veri tabanındaki
         // handle_new_user tetikleyicisi buradan okuyup profili oluşturur.
         // Kullanıcı bunu sonradan değiştirebildiği için yetki kararlarında

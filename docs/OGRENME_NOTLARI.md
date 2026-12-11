@@ -240,11 +240,19 @@ SignInScreen (View) ──watch──▶ SignInViewModel ──▶ AuthRepositor
 
 ### Bilinen eksikler
 
-- Doğrulama e-postasındaki bağlantı, Supabase'in varsayılan site adresine (localhost) gidiyor. Hesap yine de doğrulanıyor; tarayıcıda açılan sayfa boş kalıyor. Uygulamaya geri dönen bağlantı (deep link) ileride eklenecek.
 - Şifre sıfırlama yok (beta öncesi).
+
+### Ek: Paket kimliği ve doğrulama bağlantısı (deep link)
+
+- **Paket kimliği eşitlendi.** Android `com.kaan.cat_catcher`, iOS `com.kaan.catCatcher` idi; ikisi de **`com.kaan.catcatcher`** oldu (macOS ve Linux dahil). Mağazaya çıktıktan sonra değiştirilemediği için şimdi yapıldı. Android'deki Kotlin klasörü de taşındı. Android'de görünen ad `cat_catcher` iken "Cat Catcher" yapıldı.
+- **Deep link:** Kayıtta Supabase'e `emailRedirectTo: com.kaan.catcatcher://login-callback` veriliyor. Android'de `intent-filter`, iOS'ta `CFBundleURLTypes` bu adresi uygulamaya bağlıyor. Bağlantı uygulamayı açınca `supabase_flutter` oturumu kendisi açıyor.
+- **Android internet izni** eklendi. Geliştirme derlemesinde otomatik gelir, sürüm derlemesinde yazılmazsa uygulama Supabase'e bağlanamaz.
+- **İncele:** `app/lib/data/repositories/supabase_auth_repository.dart:10`. Adresin aynı olması gereken dört yer.
+- **Test için:** Kaan'ın ilk hesabı, e-postası beklenmeden veri tabanında elle doğrulandı (`email_confirmed_at`). Yalnızca geliştirme kolaylığı içindir.
 
 ### Test soru adayları
 
+- Deep link adresi Supabase Dashboard'daki "Redirect URLs" listesinde olmasaydı bağlantı nereye giderdi? Supabase neden böyle bir liste tutuyor?
 - ViewModel neden `BuildContext` almıyor? Alsaydı test yazarken ne olurdu?
 - `context.watch` yerine `context.read` kullansaydık giriş ekranında ne bozulurdu?
 - `_notifyIfAlive` olmasaydı hangi durumda hata alırdık?

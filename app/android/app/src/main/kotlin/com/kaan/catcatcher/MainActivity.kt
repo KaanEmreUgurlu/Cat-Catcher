@@ -1,4 +1,4 @@
-package com.kaan.cat_catcher
+package com.kaan.catcatcher
 
 import io.flutter.embedding.android.FlutterActivity
 
