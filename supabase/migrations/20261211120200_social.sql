@@ -18,6 +18,11 @@ create table public.name_suggestions (
 create unique index name_suggestions_cat_name_uidx
   on public.name_suggestions (cat_id, lower(trim(name)));
 
+revoke all on table public.name_suggestions from anon, authenticated;
+grant select, delete on table public.name_suggestions to authenticated;
+grant insert (cat_id, user_id, name) on table public.name_suggestions to authenticated;
+grant all on table public.name_suggestions to service_role;
+
 alter table public.name_suggestions enable row level security;
 
 create policy "name_suggestions: giriş yapan herkes okur"
@@ -46,6 +51,11 @@ create table public.name_votes (
 );
 
 create index name_votes_user_id_idx on public.name_votes (user_id);
+
+revoke all on table public.name_votes from anon, authenticated;
+grant select, delete on table public.name_votes to authenticated;
+grant insert (suggestion_id, user_id) on table public.name_votes to authenticated;
+grant all on table public.name_votes to service_role;
 
 alter table public.name_votes enable row level security;
 
@@ -77,6 +87,11 @@ create table public.follows (
 -- Birincil anahtar user_id ile başladığı için "benim takiplerim" sorgusu
 -- hızlı. "Bu kediyi kimler takip ediyor" (bildirim gönderirken) için:
 create index follows_cat_id_idx on public.follows (cat_id);
+
+revoke all on table public.follows from anon, authenticated;
+grant select, delete on table public.follows to authenticated;
+grant insert (user_id, cat_id) on table public.follows to authenticated;
+grant all on table public.follows to service_role;
 
 alter table public.follows enable row level security;
 
@@ -117,6 +132,14 @@ create table public.welfare_reports (
 
 create index welfare_reports_cat_id_idx on public.welfare_reports (cat_id);
 create index welfare_reports_user_id_idx on public.welfare_reports (user_id);
+
+-- Bildirimi açan kişi yalnızca durumunu değiştirebilir; türü ve notu sonradan
+-- değiştirilemez (kayıt güvenilir kalsın).
+revoke all on table public.welfare_reports from anon, authenticated;
+grant select on table public.welfare_reports to authenticated;
+grant insert (cat_id, user_id, kind, note) on table public.welfare_reports to authenticated;
+grant update (status, resolved_at) on table public.welfare_reports to authenticated;
+grant all on table public.welfare_reports to service_role;
 
 alter table public.welfare_reports enable row level security;
 

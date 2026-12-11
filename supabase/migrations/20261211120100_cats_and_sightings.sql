@@ -30,6 +30,13 @@ create table public.cats (
 
 comment on table public.cats is 'Yeniden tanınan her sokak kedisi için bir satır.';
 
+-- Kullanıcı yeni kedi oluştururken legend_score, tarih alanları gibi
+-- sunucunun hesapladığı sütunları yazamaz.
+revoke all on table public.cats from anon, authenticated;
+grant select on table public.cats to authenticated;
+grant insert (name, discovered_by, is_kitten, needs_care) on table public.cats to authenticated;
+grant all on table public.cats to service_role;
+
 alter table public.cats enable row level security;
 
 create policy "cats: giriş yapan herkes okur"
@@ -72,6 +79,14 @@ comment on table public.sightings is 'Kedi fotoğrafları. Konum burada DEĞİL,
 -- koymaz). "Bu kedinin fotoğrafları" sorgusu sık olacağı için elle ekliyoruz.
 create index sightings_cat_id_idx on public.sightings (cat_id);
 create index sightings_user_id_idx on public.sightings (user_id);
+
+-- Insert izni YOK (yalnızca create_sighting() ile). Update yalnızca
+-- eşleştirme sonucunu yazan sütunlarda; foto yolu, sahip ve tarih değişmez.
+revoke all on table public.sightings from anon, authenticated;
+grant select, delete on table public.sightings to authenticated;
+grant update (cat_id, status, match_decision, model_version)
+  on table public.sightings to authenticated;
+grant all on table public.sightings to service_role;
 
 alter table public.sightings enable row level security;
 
@@ -118,8 +133,10 @@ create index sighting_locations_location_idx
 create index sighting_locations_region_idx
   on private.sighting_locations (region_lat, region_lng);
 
--- Şema zaten kapalı; yine de tabloda RLS açık ve politikasız: çift kilit.
+-- Şema zaten kapalı; yine de tabloda RLS açık ve politikasız, istemci
+-- rollerine de hiçbir izin yok: üç kat kilit.
 alter table private.sighting_locations enable row level security;
+revoke all on table private.sighting_locations from public, anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- Kaba bölge hesabı
@@ -139,6 +156,8 @@ as $$
     round((floor(lat / 0.005) * 0.005 + 0.0025)::numeric, 4),
     round((floor(lng / 0.0065) * 0.0065 + 0.00325)::numeric, 4);
 $$;
+
+revoke execute on function private.snap_to_region from public, anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- create_sighting(): istemcinin görülme açtığı TEK yol
@@ -218,6 +237,8 @@ create trigger on_sighting_cat_assigned
   after update of cat_id on public.sightings
   for each row execute function private.touch_cat_last_seen();
 
+revoke execute on function private.touch_cat_last_seen from public, anon, authenticated;
+
 -- -----------------------------------------------------------------------------
 -- map_regions(): haritanın okuduğu tek kaynak
 -- -----------------------------------------------------------------------------
@@ -237,6 +258,9 @@ as $$
   join public.cats c on c.id = s.cat_id
   where not c.is_kitten
     and not c.needs_care
+    -- Yetki zaten yalnızca authenticated'da; fonksiyon içinde de kontrol
+    -- (Supabase güvenlik kuralı: security definer'da auth.uid() denetimi).
+    and (select auth.uid()) is not null
   group by l.region_lat, l.region_lng;
 $$;
 

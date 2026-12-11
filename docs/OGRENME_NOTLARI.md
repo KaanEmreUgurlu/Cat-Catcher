@@ -94,23 +94,25 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 
 | # | Yer | Neden önemli |
 |---|-----|--------------|
-| 1 | `…_profiles.sql:37` | RLS'in "varsayılan kapalı" mantığı. Supabase'deki en kritik güvenlik konusu. |
-| 2 | `…_profiles.sql:48` | `using` ile `with check` farkı ve `(select auth.uid())`. |
-| 3 | `…_profiles.sql:66` | `security definer` + `search_path = ''`: güçlü ama tehlikeli. |
-| 4 | `…_cats_and_sightings.sql:146` | `create_sighting()`: istemcinin görülme açabildiği tek yol (stored procedure). |
-| 5 | `…_profiles.sql:13` ve `…_cats_and_sightings.sql:104` | `private` şeması, `geography` tipi ve SRID 4326. |
-| 6 | `…_cats_and_sightings.sql:127` | Kaba bölge ızgarası: gizlilik ile kullanışlılık arasındaki denge. |
-| 7 | `…_cats_and_sightings.sql:181` | **Tuzak:** `ST_MakePoint(boylam, enlem)` sırası. |
-| 8 | `…_cats_and_sightings.sql:193` | Fonksiyonlarda `EXECUTE` izni herkese varsayılan açık gelir. |
-| 9 | `…_cats_and_sightings.sql:71` | Yabancı anahtarlara indeksi neden elle ekliyoruz? |
-| 10 | `…_cats_and_sightings.sql:114` | GiST mekânsal indeks. |
-| 11 | `…_social.sql:16` | İfade üzerine benzersiz indeks (`lower(trim(name))`). |
-| 12 | `…_social.sql:38` | Oyları sayaç yerine tabloda tutmak. |
-| 13 | `…_social.sql:113` | Satırlar arası değil, satır içi tutarlılık kontrolü (`check`). |
+| 1 | `…_profiles.sql:50` | RLS'in "varsayılan kapalı" mantığı. Supabase'deki en kritik güvenlik konusu. |
+| 2 | `…_profiles.sql:37` | GRANT ile RLS'in iki ayrı katman olması ve sütun düzeyinde izin. |
+| 3 | `…_profiles.sql:61` | `using` ile `with check` farkı ve `(select auth.uid())`. |
+| 4 | `…_profiles.sql:79` | `security definer` + `search_path = ''`: güçlü ama tehlikeli. |
+| 5 | `…_cats_and_sightings.sql:165` | `create_sighting()`: istemcinin görülme açabildiği tek yol (stored procedure). |
+| 6 | `…_profiles.sql:13` ve `…_cats_and_sightings.sql:119` | `private` şeması, `geography` tipi ve SRID 4326. |
+| 7 | `…_cats_and_sightings.sql:144` | Kaba bölge ızgarası: gizlilik ile kullanışlılık arasındaki denge. |
+| 8 | `…_cats_and_sightings.sql:200` | **Tuzak:** `ST_MakePoint(boylam, enlem)` sırası. |
+| 9 | `…_cats_and_sightings.sql:212` | Fonksiyonlarda `EXECUTE` izni herkese varsayılan açık gelir. |
+| 10 | `…_cats_and_sightings.sql:78` | Yabancı anahtarlara indeksi neden elle ekliyoruz? |
+| 11 | `…_cats_and_sightings.sql:129` | GiST mekânsal indeks. |
+| 12 | `…_social.sql:16` | İfade üzerine benzersiz indeks (`lower(trim(name))`). |
+| 13 | `…_social.sql:43` | Oyları sayaç yerine tabloda tutmak. |
+| 14 | `…_social.sql:128` | Satırlar arası değil, satır içi tutarlılık kontrolü (`check`). |
 
 ### Yeni kavramlar
 
 - **Migration:** Şema değişikliğini sıralı SQL dosyası olarak saklamak. EF Core migration'larının elle yazılmış hâli diye düşünebilirsin. Uygulanmış bir migration değiştirilmez; düzeltme için yeni bir dosya yazılır.
+- **GRANT ve RLS (iki katman):** GRANT bir rolün tabloya hiç erişip erişemeyeceğini belirler, RLS ise erişince hangi satırları görebileceğini. Supabase yeni projelerde tabloları API'ye otomatik açmıyor. Bu yüzden her tabloda önce tüm izinler kaldırılıyor (`revoke all`), sonra yalnızca gerekenler veriliyor. `grant update (a, b)` sütun düzeyinde izindir: kullanıcı yalnızca o sütunları değiştirebilir.
 - **RLS (Row Level Security):** Postgres her sorguya, tablonun politikalarından türetilmiş görünmez bir `WHERE` ekler. Açık olduğu hâlde politikası olmayan işlem reddedilir. SQL Server'daki security policy'nin karşılığı.
 - **`anon` / `authenticated`:** Supabase'in iki istemci rolü: giriş yapmamış ve giriş yapmış kullanıcı. Politikalarımız yalnızca `authenticated` için yazıldı. Giriş yapmamış biri hiçbir şey göremez.
 - **`auth.uid()`:** İsteği yapan kullanıcının id'si. İstemcinin gönderdiği JWT'den okunur, istemci bunu taklit edemez.
@@ -121,7 +123,7 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 
 ### Bilinçli bırakılan açıklar (sonraki adımlarda)
 
-- Kullanıcı kendi `sightings` kaydında `status` ve `cat_id` alanlarını serbestçe yazabiliyor. Eşleştirme akışı (Sprint 3) gelince bu alanlar bir fonksiyona taşınacak.
+- Kullanıcı kendi `sightings` kaydında yalnızca eşleştirme sütunlarını (`cat_id`, `status`, `match_decision`, `model_version`) yazabiliyor (sütun izni). Ama bu sütunlara istediği değeri yazabiliyor, örneğin herhangi bir kediyi seçebiliyor. Eşleştirme akışı (Sprint 3) gelince bu yazma işi de bir fonksiyona taşınacak.
 - `cats.is_kitten` ve `needs_care` alanlarını şimdilik kimse güncelleyemiyor. Refah akışında (Sprint 6) bir yöntem eklenecek.
 - Kayıt sırasında geçersiz bir `username` gönderilirse `check` kısıtı yüzünden kayıt tümüyle başarısız olur. Bu yüzden kayıt ekranı adı önceden doğrulayacak.
 - Fotoğraflar için Storage bucket'ı Sprint 2'de eklenecek.
@@ -133,6 +135,8 @@ Kodda tüm işaretleri görmek için: `grep -rn "ÖĞREN" app/lib app/test` (VS 
 - `create_sighting` neden `security definer`? `search_path = ''` olmasaydı nasıl bir saldırı mümkün olurdu?
 - Tam konumu `sightings` tablosunda tutup yalnızca sütun iznini kapatmak yerine neden ayrı bir tablo kullandık?
 - `revoke execute … from public, anon` satırı silinirse ne olur?
+- Bir tabloda RLS açık ve politikalar doğru, ama `grant select` yok. İstemci sorgu atınca ne olur?
+- `welfare_reports` için neden `grant update` yerine `grant update (status, resolved_at)` yazdık?
 - `ST_MakePoint(p_lat, p_lng)` yazsaydık İstanbul'daki bir kedi haritada nereye düşerdi?
 - `follows` tablosunda select politikası neden herkese değil de yalnızca sahibine açık?
 - `name_votes` yerine `name_suggestions` tablosuna bir `vote_count` sütunu ekleseydik ne kaybederdik?

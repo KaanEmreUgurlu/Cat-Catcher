@@ -34,6 +34,19 @@ create table public.profiles (
 
 comment on table public.profiles is 'Uygulama kullanıcıları (auth.users ile 1-1).';
 
+-- ÖĞREN: İki katmanlı erişim. GRANT "bu role tabloya kapı açık mı?",
+-- RLS "kapıdan girince hangi satırlar?" sorusunu cevaplar. Supabase yeni
+-- projelerde tabloları API'ye otomatik açmıyor; bu yüzden izinleri her
+-- tabloda açıkça ve en az yetkiyle veriyoruz. Önce hepsini kapatıp
+-- (revoke) sonra yalnızca gerekeni açmak, projenin varsayılanı ne olursa
+-- olsun aynı sonucu verir.
+-- `update (username, ...)` sütun düzeyinde izin: kullanıcı id'sini ya da
+-- created_at'i değiştiremez.
+revoke all on table public.profiles from anon, authenticated;
+grant select on table public.profiles to authenticated;
+grant update (username, display_name, avatar_path) on table public.profiles to authenticated;
+grant all on table public.profiles to service_role;
+
 -- ÖĞREN: RLS açılınca, politika yazılmayan her işlem REDDEDİLİR.
 -- "Varsayılan kapalı, izin verileni aç" yaklaşımı. Bunu unutmak, tablonun tüm
 -- internete açık kalması demek: Supabase'de en sık yapılan güvenlik hatası.
@@ -91,3 +104,5 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function private.handle_new_user();
+
+revoke execute on function private.handle_new_user from public, anon, authenticated;
