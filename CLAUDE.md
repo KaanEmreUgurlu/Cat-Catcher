@@ -38,7 +38,7 @@ Hedef kitlenin çoğu iOS kullanıcısı. Uygulama iOS'ta Android uygulaması gi
 
 ## Tasarım sistemi
 
-`lib/core/theme/` altında `AppColors`, `AppRadius`, `AppSpacing`, `AppTheme`. Sabit renk ya da boşluk değeri yazma, tasarım sistemini kullan.
+`lib/core/theme/` altında `AppColors`, `AppRadius`, `AppSpacing`, `AppMotion`, `AppTheme`. Sabit renk, boşluk ya da animasyon süresi yazma, tasarım sistemini kullan. Hareket dili (Aura incelemesinden çıkan prensipler): `docs/HAREKET_DILI.md`.
 
 | Rol | Açık mod | Karanlık mod |
 |---|---|---|
