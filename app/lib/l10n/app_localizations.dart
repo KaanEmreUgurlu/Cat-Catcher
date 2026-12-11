@@ -247,6 +247,90 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bir şeyler ters gitti. Tekrar dene.'**
   String get errorUnknown;
+
+  /// Ana ekrandaki fotoğraf akışını açan buton. 'Yakalamak' = fotoğrafla anı yakalamak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kedi yakala'**
+  String get homeCaptureButton;
+
+  /// Fotoğraf ekranının başlığı.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kedi yakala'**
+  String get captureTitle;
+
+  /// Kamerayı açar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get captureTakePhoto;
+
+  /// Fotoğraf arşivinden seçer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get capturePickFromGallery;
+
+  /// Gizlilik açıklaması.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraftaki konum bilgisi yüklemeden önce silinir. Tam konumun kimseye gösterilmez; haritada yalnızca bölge görünür.'**
+  String get capturePrivacyNote;
+
+  /// Durum metni.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum alınıyor…'**
+  String get captureLocating;
+
+  /// Durum metni.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor…'**
+  String get captureUploading;
+
+  /// Yükleme başarılı.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf kaydedildi. Kedinin kim olduğunu bulma (eşleştirme) yakında burada.'**
+  String get captureDone;
+
+  /// Akışı baştan başlatır.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni fotoğraf'**
+  String get captureAnother;
+
+  /// Hata.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum servisleri kapalı. Ayarlar\'dan açıp tekrar dene.'**
+  String get captureErrorLocationOff;
+
+  /// Hata.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görülmeyi kaydetmek için konum izni gerekiyor.'**
+  String get captureErrorLocationDenied;
+
+  /// Hata.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum izni kapalı. Ayarlar > Cat Catcher > Konum bölümünden izin ver.'**
+  String get captureErrorLocationDeniedForever;
+
+  /// Hata.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum bulunamadı. Açık bir alanda tekrar dene.'**
+  String get captureErrorLocationUnavailable;
+
+  /// Hata.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf yüklenemedi. İnternetini kontrol edip tekrar dene.'**
+  String get captureErrorUpload;
 }
 
 class _AppLocalizationsDelegate

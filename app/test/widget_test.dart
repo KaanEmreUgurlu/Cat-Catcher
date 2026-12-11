@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes/fake_auth_repository.dart';
+import 'fakes/fake_capture_services.dart';
 
 void main() {
   // ÖĞREN: Widget testi, uygulamayı gerçek cihaz olmadan bellekte çizer.
@@ -17,7 +18,14 @@ void main() {
   setUp(() => repo = FakeAuthRepository());
 
   Future<void> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(CatCatcherApp(authRepository: repo));
+    await tester.pumpWidget(
+      CatCatcherApp(
+        authRepository: repo,
+        sightingRepository: FakeSightingRepository(),
+        photoService: FakePhotoService(),
+        locationService: FakeLocationService(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

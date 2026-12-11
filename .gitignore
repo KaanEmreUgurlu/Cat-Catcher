@@ -2,3 +2,7 @@
 # VS Code: kişisel ayarlar hariç, çalıştırma ayarı paylaşılır
 .vscode/*
 !.vscode/launch.json
+
+# Tasarım referansı videoları (başka uygulamaların kayıtları, büyük dosyalar)
+docs/*.mp4
+docs/*.mov

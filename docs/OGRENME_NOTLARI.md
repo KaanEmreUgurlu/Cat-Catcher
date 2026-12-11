@@ -264,3 +264,53 @@ SignInScreen (View) ──watch──▶ SignInViewModel ──▶ AuthRepositor
 ### Test sonucu
 
 *(Test yapıldıktan sonra doldurulacak.)*
+
+---
+
+## Sprint 2 · Adım 1 — Fotoğraf, konum ve yükleme (2026-12-11)
+
+### Alınan kararlar
+- **Eşleştirme servisi:** Bulutta, ücretsiz katmanda çalışacak. Kodu Claude yazacak (FastAPI + DINOv2), arkadaşın inceleyecek.
+- **Parmak izleri (embedding):** Supabase'de, pgvector ile saklanacak. Konum filtresi ile görüntü benzerliği tek SQL sorgusunda birleşebilecek; bu, tezdeki "konum filtresinin katkısı" deneyi için önemli.
+- Eşleştirme bir sonraki adım. Bu adım yalnızca "fotoğraf güvenli şekilde sunucuya ulaşsın" kısmı.
+
+### Ne yapıldı?
+- **Migration 6** (`supabase/migrations/20261211133301_sightings_storage.sql`): fotoğraflar için özel (private) bir Storage alanı ve üç RLS politikası. Uygulandı; yükleme politikaları sahte kullanıcıyla denendi (kendi klasörü izinli, başkasınınki reddedildi).
+- `PhotoService`: kamera/galeri, ardından EXIF silme ve küçültme (uzun kenar en fazla 1600 px, JPEG %85).
+- `LocationService`: izin sorma ve anlık konum.
+- `SightingRepository`: önce fotoğrafı yükler, sonra `create_sighting` RPC'sini çağırır.
+- `CaptureViewModel` + `CaptureScreen`: "Kedi yakala" ekranı. Ana ekrana bir buton eklendi.
+- iOS izin metinleri (kamera, fotoğraflar, konum) ve Android konum izinleri.
+- 6 yeni ViewModel testi. Toplam 23 test geçiyor.
+
+### İncelenecek yerler (öncelik sırasıyla)
+| Yer | Neden önemli |
+|---|---|
+| `app/lib/data/services/photo_service.dart:36` | **Gizlilik kuralı 2.** EXIF burada, tek bir yerde siliniyor. `keepExif: true` yapılırsa fotoğrafın içindeki GPS koordinatı sunucuya gider. |
+| `supabase/migrations/20261211133301_sightings_storage.sql:20` | Kullanıcı yalnızca kendi id'sinin klasörüne yükleyebilir. |
+| `supabase/migrations/20261211133301_sightings_storage.sql:31` | Okuma var, listeleme yok: dosya adını bilmeyen, bucket'taki fotoğrafları gezemez. |
+| `app/lib/data/repositories/sighting_repository.dart:57` | Konum yalnızca RPC'ye gider; geriye sadece id döner (kural 1). |
+| `app/lib/data/repositories/sighting_repository.dart:66` | Telafi adımı: kayıt açılamazsa yüklenen fotoğraf silinir. Veri tabanı ile Storage arasında ortak bir transaction yok. |
+| `app/lib/ui/capture/view_models/capture_view_model.dart:11` | Birden çok `bool` yerine tek bir `enum`: imkânsız durumlar yazılamaz. |
+| `app/lib/ui/capture/widgets/capture_screen.dart:60` | Exhaustive switch: yeni bir adım eklenirse derleyici uyarır. |
+| `app/lib/data/services/location_service.dart:35` | `deniedForever` olunca uygulama artık izin soramaz; kullanıcıyı Ayarlar'a yönlendirmek gerekir. |
+| `app/lib/app.dart:36` | `MultiProvider`: servisler uygulamanın tepesinde, ekranlar `context.read<T>()` ile alıyor. |
+
+### Yeni kavramlar
+- **EXIF:** JPEG dosyasının içinde saklanan bilgiler: çekim saati, cihaz modeli ve **GPS koordinatı**. Fotoğrafı "yeniden kodlamak" (sıkıştırıp yeni JPEG üretmek) ve EXIF'i kopyalamamak, bu bilgilerin hepsini siler.
+- **Storage ve RLS:** Supabase Storage'daki her dosya, `storage.objects` tablosunda bir satırdır. Erişimi diğer tablolardaki gibi RLS politikaları belirler. `private` bucket'ta herkese açık bir adres yoktur.
+- **Telafi işlemi (compensating action):** İki ayrı sistem (Storage ve veri tabanı) tek bir transaction'da birleşemez. İkinci adım başarısız olursa birincinin etkisini elle geri alırız. C#'ta dağıtık işlemlerdeki "saga" kalıbının en basit hâli.
+- **Exhaustive switch:** Dart 3'te `enum` üzerinde switch ifadesi tüm değerleri kapsamak zorundadır. C#'taki switch expression'a benzer, ama eksik dalı hata olarak verir.
+
+### Bilinen eksikler
+- Galeriden seçilen eski bir fotoğrafta konum, çekildiği yer değil **şu anki** konumdur. Test aşamasında kabul edildi.
+- iOS izin metinleri şimdilik yalnızca Türkçe. İngilizce için `InfoPlist.strings` dosyası gerekiyor.
+- Yüklenen fotoğraf henüz eşleştirmeye gönderilmiyor; görülmenin durumu `pending` olarak kalıyor.
+- Uygulama gerçek bir cihazda denenmedi.
+
+### Test soru adayları
+- `photo_service.dart`'ta `keepExif: false` satırını silersek ne olur? (İpucu: varsayılan değere bak.) Peki `true` yaparsak?
+- Storage politikasında `allow_any_operation` kısmını silersek kullanıcı ne yapabilir hâle gelir?
+- `capture()` içinde konum fotoğraftan önce alınsaydı kullanıcı açısından ne değişirdi?
+- `create_sighting` başarısız olunca yüklenen fotoğrafı neden siliyoruz? Silmeseydik ne olurdu?
+- `CaptureStep` yerine `isLoading`, `isUploading` ve `hasError` diye üç `bool` kullansaydık hangi hatalı durum mümkün olurdu?

@@ -87,4 +87,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get homeCaptureButton => 'Catch a cat';
+
+  @override
+  String get captureTitle => 'Catch a cat';
+
+  @override
+  String get captureTakePhoto => 'Take photo';
+
+  @override
+  String get capturePickFromGallery => 'Choose from library';
+
+  @override
+  String get capturePrivacyNote =>
+      'Location data in the photo is removed before upload. Your exact location is never shown to anyone; the map only shows the area.';
+
+  @override
+  String get captureLocating => 'Getting location…';
+
+  @override
+  String get captureUploading => 'Uploading…';
+
+  @override
+  String get captureDone =>
+      'Photo saved. Finding out who this cat is (matching) is coming here soon.';
+
+  @override
+  String get captureAnother => 'New photo';
+
+  @override
+  String get captureErrorLocationOff =>
+      'Location services are off. Turn them on in Settings and try again.';
+
+  @override
+  String get captureErrorLocationDenied =>
+      'Location permission is needed to save the sighting.';
+
+  @override
+  String get captureErrorLocationDeniedForever =>
+      'Location access is off. Allow it in Settings > Cat Catcher > Location.';
+
+  @override
+  String get captureErrorLocationUnavailable =>
+      'Couldn\'t find your location. Try again in an open area.';
+
+  @override
+  String get captureErrorUpload =>
+      'Couldn\'t upload the photo. Check your internet and try again.';
 }

@@ -5,6 +5,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../capture/widgets/capture_screen.dart';
+import '../core/widgets/primary_button.dart';
 
 /// GEÇİCİ ana ekran. Sprint 2–4'te tab bar (Keşfet, KediDex, Kamera...) gelecek;
 /// gerçek içerik gelince bu ekrana bir ViewModel eklenecek.
@@ -29,8 +31,15 @@ class HomeScreen extends StatelessWidget {
           ),
           SliverPadding(
             padding: AppSpacing.page,
-            sliver: SliverToBoxAdapter(
-              child: Text(l10n.homeSignedIn, style: TextStyle(color: c.textSecondary)),
+            sliver: SliverList.list(
+              children: [
+                Text(l10n.homeSignedIn, style: TextStyle(color: c.textSecondary)),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(
+                  label: l10n.homeCaptureButton,
+                  onPressed: () => Navigator.of(context).push(CaptureScreen.route()),
+                ),
+              ],
             ),
           ),
         ],

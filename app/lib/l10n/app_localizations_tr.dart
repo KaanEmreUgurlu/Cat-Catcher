@@ -88,4 +88,53 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Bir şeyler ters gitti. Tekrar dene.';
+
+  @override
+  String get homeCaptureButton => 'Kedi yakala';
+
+  @override
+  String get captureTitle => 'Kedi yakala';
+
+  @override
+  String get captureTakePhoto => 'Fotoğraf çek';
+
+  @override
+  String get capturePickFromGallery => 'Galeriden seç';
+
+  @override
+  String get capturePrivacyNote =>
+      'Fotoğraftaki konum bilgisi yüklemeden önce silinir. Tam konumun kimseye gösterilmez; haritada yalnızca bölge görünür.';
+
+  @override
+  String get captureLocating => 'Konum alınıyor…';
+
+  @override
+  String get captureUploading => 'Yükleniyor…';
+
+  @override
+  String get captureDone =>
+      'Fotoğraf kaydedildi. Kedinin kim olduğunu bulma (eşleştirme) yakında burada.';
+
+  @override
+  String get captureAnother => 'Yeni fotoğraf';
+
+  @override
+  String get captureErrorLocationOff =>
+      'Konum servisleri kapalı. Ayarlar\'dan açıp tekrar dene.';
+
+  @override
+  String get captureErrorLocationDenied =>
+      'Görülmeyi kaydetmek için konum izni gerekiyor.';
+
+  @override
+  String get captureErrorLocationDeniedForever =>
+      'Konum izni kapalı. Ayarlar > Cat Catcher > Konum bölümünden izin ver.';
+
+  @override
+  String get captureErrorLocationUnavailable =>
+      'Konum bulunamadı. Açık bir alanda tekrar dene.';
+
+  @override
+  String get captureErrorUpload =>
+      'Fotoğraf yüklenemedi. İnternetini kontrol edip tekrar dene.';
 }

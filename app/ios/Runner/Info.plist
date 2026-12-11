@@ -77,5 +77,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Sokak kedilerinin fotoğrafını çekip onları yeniden tanımak için kamerayı kullanırız.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Daha önce çektiğin bir kedi fotoğrafını seçebilmen için.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Kedinin hangi bölgede görüldüğünü kaydetmek için. Tam konumun hiçbir kullanıcıya gösterilmez.</string>
 </dict>
 </plist>

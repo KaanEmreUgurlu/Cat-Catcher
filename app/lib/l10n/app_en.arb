@@ -1,25 +1,19 @@
 {
   "@@locale": "en",
-
   "appTitle": "Cat Catcher",
   "slogan": "Catch the moment, not the cat.",
-
   "authEmailLabel": "Email",
   "authPasswordLabel": "Password",
   "authUsernameLabel": "Username",
   "authUsernameHint": "lowercase letters, digits and _",
-
   "signInTitle": "Sign in",
   "signUpTitle": "Create account",
   "signInNoAccount": "No account? Sign up",
   "signOut": "Sign out",
-
   "signUpCheckEmailTitle": "Check your email",
   "signUpCheckEmailBody": "We sent a confirmation link to {email}. You can sign in after tapping it.",
   "signUpBackToSignIn": "Back to sign in",
-
   "homeSignedIn": "You're signed in. Camera and map are coming in the next sprints.",
-
   "errorEmailInvalid": "Enter a valid email address.",
   "errorPasswordTooShort": "Password must be at least 8 characters.",
   "errorUsernameInvalid": "3–20 characters: lowercase letters, digits or _.",
@@ -30,5 +24,19 @@
   "errorWeakPassword": "This password is too weak, try another one.",
   "errorRateLimited": "Too many attempts. Wait a bit and try again.",
   "errorNetwork": "Couldn't connect. Check your internet.",
-  "errorUnknown": "Something went wrong. Try again."
+  "errorUnknown": "Something went wrong. Try again.",
+  "homeCaptureButton": "Catch a cat",
+  "captureTitle": "Catch a cat",
+  "captureTakePhoto": "Take photo",
+  "capturePickFromGallery": "Choose from library",
+  "capturePrivacyNote": "Location data in the photo is removed before upload. Your exact location is never shown to anyone; the map only shows the area.",
+  "captureLocating": "Getting location…",
+  "captureUploading": "Uploading…",
+  "captureDone": "Photo saved. Finding out who this cat is (matching) is coming here soon.",
+  "captureAnother": "New photo",
+  "captureErrorLocationOff": "Location services are off. Turn them on in Settings and try again.",
+  "captureErrorLocationDenied": "Location permission is needed to save the sighting.",
+  "captureErrorLocationDeniedForever": "Location access is off. Allow it in Settings > Cat Catcher > Location.",
+  "captureErrorLocationUnavailable": "Couldn't find your location. Try again in an open area.",
+  "captureErrorUpload": "Couldn't upload the photo. Check your internet and try again."
 }

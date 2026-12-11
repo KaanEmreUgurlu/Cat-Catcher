@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/sighting_repository.dart';
+import 'data/services/location_service.dart';
+import 'data/services/photo_service.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/auth/view_models/sign_in_view_model.dart';
 import 'ui/auth/widgets/sign_in_screen.dart';
@@ -12,17 +15,34 @@ import 'ui/home/home_screen.dart';
 class CatCatcherApp extends StatelessWidget {
   // ÖĞREN: Repository dışarıdan verilir. main.dart gerçeğini
   // (SupabaseAuthRepository), testler sahtesini (FakeAuthRepository) verir.
-  const CatCatcherApp({super.key, required this.authRepository});
+  const CatCatcherApp({
+    super.key,
+    required this.authRepository,
+    required this.sightingRepository,
+    required this.photoService,
+    required this.locationService,
+  });
 
   final AuthRepository authRepository;
+  final SightingRepository sightingRepository;
+  final PhotoService photoService;
+  final LocationService locationService;
 
   @override
   Widget build(BuildContext context) {
     // ÖĞREN: Provider.value, var olan nesneyi ağaca koyar; altındaki her
     // widget context.read<AuthRepository>() ile ona ulaşır. (Nesneyi biz
     // oluşturmadığımız için `.value` kullanılır; dispose provider'ın işi değil.)
-    return Provider<AuthRepository>.value(
-      value: authRepository,
+    // ÖĞREN: MultiProvider = iç içe birden çok Provider'ı düz bir listeyle
+    // yazmanın kısayolu. Hepsi uygulamanın tepesinde; her ekran ihtiyacını
+    // context.read<T>() ile alır (C#'taki DI container'dan servis istemek gibi).
+    return MultiProvider(
+      providers: [
+        Provider<AuthRepository>.value(value: authRepository),
+        Provider<SightingRepository>.value(value: sightingRepository),
+        Provider<PhotoService>.value(value: photoService),
+        Provider<LocationService>.value(value: locationService),
+      ],
       child: MaterialApp(
         // CupertinoApp yerine MaterialApp: bkz. OGRENME_NOTLARI, Sprint 1 · Adım 1.
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

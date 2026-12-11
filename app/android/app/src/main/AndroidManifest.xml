@@ -2,6 +2,9 @@
     <!-- Supabase'e bağlanmak için. Geliştirme derlemesinde otomatik gelir,
          sürüm (release) derlemesinde bu satır olmadan uygulama internete çıkamaz. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Görülme kaydı için konum. Tam konum yalnızca veri tabanında kalır. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:label="Cat Catcher"
         android:name="${applicationName}"
